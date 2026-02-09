@@ -36,9 +36,10 @@ async function getPost(id: string) {
 export default async function PostPage({
   params,
 }: {
-  params: { id: string }
+  params: Promise<{ id: string }>
 }) {
-  const post = await getPost(params.id)
+  const { id } = await params
+  const post = await getPost(id)
   const session = await getServerSession(authOptions)
 
   if (!post) {

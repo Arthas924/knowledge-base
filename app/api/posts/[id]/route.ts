@@ -14,11 +14,12 @@ const postUpdateSchema = z.object({
 // GET 获取单篇文章
 export async function GET(
   request: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params
     const post = await prisma.post.findUnique({
-      where: { id: params.id },
+      where: { id },
       include: {
         author: {
           select: {
@@ -59,9 +60,10 @@ export async function GET(
 // PUT 更新文章
 export async function PUT(
   request: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params
     const session = await getServerSession(authOptions)
 
     if (!session?.user) {
@@ -72,7 +74,7 @@ export async function PUT(
     }
 
     const post = await prisma.post.findUnique({
-      where: { id: params.id }
+      where: { id }
     })
 
     if (!post) {
@@ -93,7 +95,7 @@ export async function PUT(
     const data = postUpdateSchema.parse(body)
 
     const updatedPost = await prisma.post.update({
-      where: { id: params.id },
+      where: { id },
       data,
       include: {
         author: {
@@ -125,9 +127,10 @@ export async function PUT(
 // DELETE 删除文章
 export async function DELETE(
   request: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params
     const session = await getServerSession(authOptions)
 
     if (!session?.user) {
@@ -138,7 +141,7 @@ export async function DELETE(
     }
 
     const post = await prisma.post.findUnique({
-      where: { id: params.id }
+      where: { id }
     })
 
     if (!post) {
@@ -156,7 +159,7 @@ export async function DELETE(
     }
 
     await prisma.post.delete({
-      where: { id: params.id }
+      where: { id }
     })
 
     return NextResponse.json({ message: "删除成功" })

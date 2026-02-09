@@ -11,9 +11,10 @@ const commentSchema = z.object({
 // POST 创建评论
 export async function POST(
   request: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id: postId } = await params
     const session = await getServerSession(authOptions)
 
     if (!session?.user) {
@@ -29,7 +30,7 @@ export async function POST(
     const comment = await prisma.comment.create({
       data: {
         content,
-        postId: params.id,
+        postId,
         authorId: session.user.id,
       },
       include: {

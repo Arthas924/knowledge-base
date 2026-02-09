@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { use, useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { updatePost } from '@/app/actions'
 import Navbar from '@/components/Navbar'
@@ -8,8 +8,9 @@ import Navbar from '@/components/Navbar'
 export default function EditPostPage({
   params,
 }: {
-  params: { id: string }
+  params: Promise<{ id: string }>
 }) {
+  const { id } = use(params)
   const router = useRouter()
   const [title, setTitle] = useState('')
   const [content, setContent] = useState('')
@@ -22,7 +23,7 @@ export default function EditPostPage({
   useEffect(() => {
     async function fetchPost() {
       try {
-        const res = await fetch(`/api/posts/${params.id}`)
+        const res = await fetch(`/api/posts/${id}`)
         if (!res.ok) {
           throw new Error('获取文章失败')
         }
@@ -39,7 +40,7 @@ export default function EditPostPage({
     }
 
     fetchPost()
-  }, [params.id])
+  }, [id])
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -52,14 +53,14 @@ export default function EditPostPage({
     formData.append('tags', tags)
     formData.append('published', published.toString())
 
-    const result = await updatePost(params.id, formData)
+    const result = await updatePost(id, formData)
 
     setLoading(false)
 
     if (result.error) {
       setError(result.error)
     } else {
-      router.push(`/posts/${params.id}`)
+      router.push(`/posts/${id}`)
     }
   }
 
